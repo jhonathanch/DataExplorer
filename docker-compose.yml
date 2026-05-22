@@ -1,0 +1,77 @@
+version: '3.8'
+
+networks:
+  dataexplorer-net:
+    driver: bridge
+
+services:
+
+  backend1:
+    build: ./backend
+    environment:
+      - INSTANCE_ID=1
+    networks:
+      - dataexplorer-net
+
+  backend2:
+    build: ./backend
+    environment:
+      - INSTANCE_ID=2
+    networks:
+      - dataexplorer-net
+
+  backend3:
+    build: ./backend
+    environment:
+      - INSTANCE_ID=3
+    networks:
+      - dataexplorer-net
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend1
+      - backend2
+      - backend3
+    networks:
+      - dataexplorer-net
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:latest
+    command: -nginx.scrape-uri=http://nginx/nginx_status
+    depends_on:
+      - nginx
+    networks:
+      - dataexplorer-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - dataexplorer-net
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+    networks:
+      - dataexplorer-net
+
+volumes:
+  prometheus_data:
+  grafana_data:

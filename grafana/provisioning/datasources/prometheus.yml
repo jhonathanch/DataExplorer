@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'backend1'
+    static_configs:
+      - targets: ['backend1:3000']
+
+  - job_name: 'backend2'
+    static_configs:
+      - targets: ['backend2:3000']
+
+  - job_name: 'backend3'
+    static_configs:
+      - targets: ['backend3:3000']
+
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['nginx-exporter:9113']
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    url: http://prometheus:9090
+    isDefault: true
